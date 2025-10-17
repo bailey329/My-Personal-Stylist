@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Élan — AI Personal Stylist</title>
+
+  <!-- Elegant serif + clean sans (free Google Fonts) -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0f0f12;               /* deep charcoal */
+      --card: #15151a;             /* soft charcoal */
+      --ink: #e9e7e4;              /* warm off-white text */
+      --muted: #bdb9b3;            /* muted text */
+      --accent: #d7bfa6;           /* champagne gold */
+      --accent-2: #b79a7f;         /* deeper champagne */
+      --border: #26262d;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --shadow-soft: 0 12px 24px rgba(0,0,0,.18);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      background:
+        radial-gradient(1200px 800px at 80% -10%, #1c1b20 0%, transparent 55%),
+        radial-gradient(900px 600px at -10% 10%, #1b1a1f 0%, transparent 50%),
+        var(--bg);
+      color:var(--ink);
+      line-height:1.6;
+    }
+
+    /* Layout */
+    .container{max-width:1100px;margin:0 auto;padding:28px 20px}
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(8px);
+      background:linear-gradient(to bottom, rgba(15,15,18,.85), rgba(15,15,18,.55));
+      border-bottom:1px solid var(--border);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      height:64px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink);
+    }
+    .brand svg{width:28px;height:28px}
+    .brand span{
+      font-family:"Playfair Display", serif; letter-spacing:.6px; font-size:20px;
+    }
+    .cta{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:10px 16px; border-radius:999px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#1b1a1f; font-weight:600; text-decoration:none;
+      box-shadow: var(--shadow-soft);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .cta:hover{transform: translateY(-1px);}
+
+    /* Hero */
+    .hero{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:42px; align-items:center;
+      padding:56px 0 36px;
+    }
+    .hero h1{
+      font-family:"Playfair Display", serif;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height:1.08; margin:0 0 16px;
+      letter-spacing:.3px;
+    }
+    .hero p{color:var(--muted); margin:0 0 22px; font-size:18px}
+    .hero .hero-cta{display:flex; gap:12px; flex-wrap:wrap}
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:999px; border:1px solid var(--border);
+      background: #121217; color: var(--ink); text-decoration:none;
+    }
+    .frame{
+      position:relative; border-radius:20px; overflow:hidden;
+      border:1px solid var(--border); box-shadow: var(--shadow);
+      background:linear-gradient(180deg, #17171d, #121219);
+      min-height:320px;
+    }
+    .frame img{
+      width:100%; height:100%; object-fit:cover; display:block; opacity:.92;
+      filter:saturate(1.1) contrast(1.02);
+    }
+    .badge{
+      position:absolute; bottom:14px; left:14px;
+      background:rgba(10,10,12,.6); backdrop-filter: blur(6px);
+      border:1px solid var(--border);
+      padding:8px 12px; border-radius:999px; color:var(--ink); font-size:12px;
+    }
+
+    /* Section blocks */
+    section{margin:40px 0 32px}
+    h2{
+      font-family:"Playfair Display", serif;
+      font-size: clamp(24px, 4vw, 34px); margin:0 0 14px; letter-spacing:.4px;
+    }
+    .sub{color:var(--muted); margin-top:-4px}
+
+    /* Card + form */
+    .card{
+      background: #121219; border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow-soft);
+      padding:20px;
+    }
+    form{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    label{font-size:14px; color:var(--muted)}
+    input[type="text"], select{
+      width:100%; padding:12px 14px; border-radius:12px;
+      background:#0f0f14; border:1px solid #2a2a33; color:var(--ink);
+      outline:none;
+    }
+    .row-2{grid-column: span 2}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 16px; border-radius:12px; cursor:pointer;
+      border:1px solid #2a2a33; background:#0f0f14; color:var(--ink); font-weight:600;
+    }
+    .btn.primary{background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#17161b; border-color:transparent}
+    .btn:active{transform: translateY(1px)}
+
+    /* Recommendations grid */
+    .grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:18px}
+    .rec{
+      border:1px solid var(--border); border-radius:16px; overflow:hidden; background:#14141a;
+    }
+    .rec img{width:100%; height:220px; object-fit:cover; display:block}
+    .rec .pad{padding:12px 14px}
+    .rec h4{margin:0; font-size:16px}
+    .rec p{margin:6px 0 0; color:var(--muted); font-size:14px}
+    .tag{display:inline-block; margin-top:8px; font-size:12px; color:#1a1715; background:var(--accent); border-radius:999px; padding:4px 10px}
+
+    /* You may also like */
+    .side-by{display:grid; grid-template-columns:2.2fr 1fr; gap:18px}
+    .alt .mini{
+      display:flex; gap:12px; align-items:center; border:1px solid var(--border);
+      border-radius:12px; padding:10px; background:#121219;
+    }
+    .mini img{width:62px; height:62px; object-fit:cover; border-radius:8px}
+    .mini .t{font-size:14px; line-height:1.3}
+    .mini .b{color:var(--muted); font-size:12px}
+
+    /* Footer */
+    footer{
+      border-top:1px solid var(--border); color:var(--muted);
+      padding:22px 0 34px; margin-top:40px; font-size:13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 940px){
+      .hero{grid-template-columns:1fr; gap:24px}
+      .side-by{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr 1fr}
+      form{grid-template-columns:1fr}
+      .row-2{grid-column:auto}
+    }
+    @media (max-width: 540px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- ====== NAV ====== -->
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <!-- simple monogram -->
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="12" stroke="url(#g)" stroke-width="2"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64">
+            <stop stop-color="#d7bfa6"/><stop offset="1" stop-color="#b79a7f"/>
+          </linearGradient></defs>
+          <path d="M23 42V22h6.8c5.7 0 9.2 3.1 9.2 7.9s-3.5 8.1-9.3 8.1H23Zm6.7-5.3c2.8 0 4.6-1.9 4.6-4.8s-1.8-4.7-4.6-4.7H28v9.5h1.7Z" fill="#d7bfa6"/>
+        </svg>
+        <span>Élan</span>
+      </a>
+      <a class="cta" href="#try">Try the beta</a>
+    </div>
+  </header>
+
+  <!-- ====== HERO ====== -->
+  <div class="container hero">
+    <div>
+      <h1>Personal style, thoughtfully curated by AI.</h1>
+      <p>
+        Tell us your vibe, favorite brands, and budget. Élan proposes outfits and makeup looks—
+        then surfaces <em>discovery picks</em> you may also love.
+      </p>
+      <div class="hero-cta">
+        <a class="cta" href="#try">Start styling</a>
+        <a class="pill" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="frame" aria-label="Mood image">
+      <!-- Replace this image with your AI-generated banner hosted on postimages.org -->
+      <img src="https://images.unsplash.com/photo-1542060748-10c28b62716a?q=80&w=1780&auto=format&fit=crop" alt="Elegant fashion editorial">
+      <span class="badge">beta • concept visuals</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ====== HOW IT WORKS ====== -->
+    <section id="how">
+      <h2>How it works</h2>
+      <p class="sub">Enter preferences → get tailored looks → discover emerging brands. Publish-ready for your module demo.</p>
+      <div class="card" id="try">
+        <form id="prefForm" autocomplete="off" aria-label="Style preferences form">
+          <div>
+            <label for="style">Style preference</label>
+            <select id="style" required>
+              <option value="minimal">Minimal</option>
+              <option value="street">Streetwear</option>
+              <option value="romantic">Romantic</option>
+              <option value="edgy">Edgy</option>
+              <option value="classic">Classic</option>
+              <option value="athleisure">Athleisure</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="occasion">Occasion</label>
+            <select id="occasion" required>
+              <option value="day">Day / Brunch</option>
+              <option value="office">Office</option>
+              <option value="evening">Evening / Night out</option>
+              <option value="event">Event / Wedding guest</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="brands">Favourite brands (comma-separated)</label>
+            <input id="brands" type="text" placeholder="e.g., COS, Zara, & Other Stories">
+          </div>
+
+          <div>
+            <label for="budget">Budget</label>
+            <select id="budget">
+              <option value="accessible">Accessible</option>
+              <option value="mid">Mid</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+
+          <div class="row-2" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px">
+            <button class="btn primary" type="submit">Generate looks</button>
+            <button class="btn" type="button" id="resetBtn">Reset</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====== RECOMMENDATIONS ====== -->
+    <section aria-live="polite" id="resultsWrap" style="display:none">
+      <h2>Styled for you</h2>
+      <p class="sub" id="resultsSub">Personalized picks based on your selections.</p>
+
+      <div class="side-by">
+        <div>
+          <div class="grid" id="grid"></div>
+        </div>
+
+        <!-- You may also like -->
+        <aside>
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-family:'Playfair Display',serif;">You may also like</h3>
+            <p class="sub">Emerging & sustainable designers with a similar aesthetic.</p>
+            <div id="altList" class="alt" style="display:grid; gap:12px; margin-top:12px"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====== GALLERY (static) ====== -->
+    <section>
+      <h2>Concept gallery</h2>
+      <p class="sub">Swap these with AI images you generate and host (postimages.org → embed URL).</p>
+      <div class="grid">
+        <div class="rec"><img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1600&auto=format&fit=crop" alt=""><div class="pad"><h4>Day minimal</h4><p>Crisp lines, soft neutrals.</p></div></div>
+        <div class="rec"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1600&auto=format&fit=crop" alt=""><div class="pad"><h4>Evening glam</h4><p>Satin, gold accents, bold lip.</p></div></div>
+        <div class="rec"><img src="https://images.unsplash.com/photo-1541976076758-347942db1970?q=80&w=1600&auto=format&fit=crop" alt=""><div class="pad"><h4>Soft romantic</h4><p>Textures & blush tones.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>© <span id="y"></span> Élan — AI Personal Stylist · Images here are placeholders. Replace with your AI-generated visuals. </div>
+    <div style="margin-top:6px">Prototype built with HTML/CSS/JS. Generative AI used for copy & concept. Publish this file to GitHub Pages/Netlify (then embed in Google Sites via “Embed → URL”).</div>
+  </footer>
+
+  <script>
+    // tiny helper data for the mock generator (swap images with your hosted AI images)
+    const seed = {
+      minimal: [
+        {t:"Column maxi + drape top", img:"https://images.unsplash.com/photo-1556909212-d5cd4990c9a3?q=80&w=1600&auto=format&fit=crop", d:"Bone, black, or ink; clean lines.", tag:"Day/Elevated casual"},
+        {t:"Tailored suit with silk cami", img:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1600&auto=format&fit=crop", d:"Monochrome layers; fine gold jewelry.", tag:"Office"},
+        {t:"Slip dress + blazer", img:"https://images.unsplash.com/photo-1542060748-10c28b62716a?q=80&w=1600&auto=format&fit=crop", d:"Champagne satin, strappy heel.", tag:"Evening"}
+      ],
+      street: [
+        {t:"Oversized bomber + cargos", img:"https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600&auto=format&fit=crop", d:"Add a chunky sneaker.", tag:"Day"},
+        {t:"Graphic knit + denim maxi", img:"https://images.unsplash.com/photo-1521334726092-b509a19597d2?q=80&w=1600&auto=format&fit=crop", d:"Statement tote; silver accents.", tag:"Brunch"},
+        {t:"Leather biker + slip skirt", img:"https://images.unsplash.com/photo-1503342217505-b0a15cf70489?q=80&w=1600&auto=format&fit=crop", d:"Gloss lip; winged liner.", tag:"Night"}
+      ],
+      romantic: [
+        {t:"Chiffon midi + bow pump", img:"https://images.unsplash.com/photo-1541976076758-347942db1970?q=80&w=1600&auto=format&fit=crop", d:"Rose palette, soft curls.", tag:"Event"},
+        {t:"Lace blouse + wide-leg", img:"https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1600&auto=format&fit=crop", d:"Pearl drop earrings.", tag:"Day"},
+        {t:"Tulle slip + shawl", img:"https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1600&auto=format&fit=crop", d:"Dewy makeup, rosy cheek.", tag:"Evening"}
+      ],
+      edgy: [
+        {t:"Sheer top + leather mini", img:"https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1600&auto=format&fit=crop", d:"Smoky eye, metallic boot.", tag:"Night"},
+        {t:"Boxy blazer + slit trousers", img:"https://images.unsplash.com/photo-1508227228153-2ad37fb10f61?q=80&w=1600&auto=format&fit=crop", d:"Gunmetal jewelry.", tag:"Office"},
+        {t:"Denim on denim + corset", img:"https://images.unsplash.com/photo-1503342452485-86ff0a6eee7a?q=80&w=1600&auto=format&fit=crop", d:"Gloss black accents.", tag:"Day"}
+      ],
+      classic: [
+        {t:"Trench + knit + tailored pant", img:"https://images.unsplash.com/photo-1539008835657-9e8e9680c956?q=80&w=1600&auto=format&fit=crop", d:"Camel, navy, ivory.", tag:"Day"},
+        {t:"Little black dress + slingback", img:"https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1600&auto=format&fit=crop", d:"Red lip optional.", tag:"Evening"},
+        {t:"Silk blouse + pencil skirt", img:"https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?q=80&w=1600&auto=format&fit=crop", d:"Fine watch; minimal bag.", tag:"Office"}
+      ],
+      athleisure: [
+        {t:"Rib set + cropped windbreaker", img:"https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=1600&auto=format&fit=crop", d:"Sleek trainer.", tag:"Day"},
+        {t:"Performance leggings + oversized knit", img:"https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1600&auto=format&fit=crop", d:"Clean ponytail; fresh skin.", tag:"Casual"},
+        {t:"Unitard + longline coat", img:"https://images.unsplash.com/photo-1520975940209-1388c1f58b59?q=80&w=1600&auto=format&fit=crop", d:"Sporty-chic.", tag:"Evening casual"}
+      ]
+    };
+
+    const altBrands = {
+      minimal:["ARKET","COS","The Frankie Shop","Aeyde","Totême","Studio Nicholson"],
+      street:["Daily Paper","I.AM.GIA","Stüssy","Represent","Holzweiler"],
+      romantic:["Reformation","Rixo","Sandro","Sezane","Needle & Thread"],
+      edgy:["AllSaints","The Kooples","Rick Owens (DRKSHDW)","Diesel","GANNI"],
+      classic:["Massimo Dutti","& Other Stories","Max Mara Weekend","Theory","Club Monaco"],
+      athleisure:["Varley","Alo","Girlfriend Collective","Pangaia","LNDR"]
+    };
+
+    const $ = s => document.querySelector(s);
+    const grid = $("#grid");
+    const altList = $("#altList");
+    $("#y").textContent = new Date().getFullYear();
+
+    function pick(arr, n=3){
+      const a=[...arr]; const out=[];
+      while(out.length<n && a.length){ out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]); }
+      return out;
+    }
+
+    function card({t,img,d,tag}){
+      return `
+        <article class="rec">
+          <img src="${img}" alt="">
+          <div class="pad">
+            <h4>${t}</h4>
+            <p>${d}</p>
+            <span class="tag">${tag}</span>
+          </div>
+        </article>`;
+    }
+
+    function mini(name, vibe){
+      // Simple placeholder image; replace src with brand logo or your AI images if desired.
+      const ph = "https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=600&auto=format&fit=crop";
+      return `
+        <div class="mini">
+          <img src="${ph}" alt="">
+          <div class="t">
+            <strong>${name}</strong>
+            <div class="b">${vibe}</div>
+          </div>
+        </div>`;
+    }
+
+    $("#prefForm").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const style = $("#style").value;
+      const occasion = $("#occasion").value;
+      const brands = $("#brands").value || "your favourite brands";
+      const budget = $("#budget").value;
+
+      const looks = seed[style];
+      grid.innerHTML = pick(looks, 3).map(card).join("");
+
+      const vibe = {
+        accessible:"conscious price point",
+        mid:"elevated essentials",
+        premium:"investment pieces"
+      }[budget];
+
+      const picks = pick(altBrands[style], 3)
+        .map(b => mini(b, `Similar aesthetic • ${vibe}`))
+        .join("");
+      altList.innerHTML = picks;
+
+      $("#resultsWrap").style.display = "block";
+      $("#resultsSub").textContent = `Based on: ${style} • ${occasion} • ${brands} • ${budget}`;
+      location.hash = "#resultsWrap";
+    });
+
+    $("#resetBtn").addEventListener("click", ()=>{
+      $("#prefForm").reset();
+      $("#resultsWrap").style.display = "none";
+      grid.innerHTML = ""; altList.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
